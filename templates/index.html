@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    body {
+      max-width: 920px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f6f7f9;
+      color: #1c1f24;
+    }
+    h1 { margin-bottom: 1rem; font-size: 1.6rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e6ec;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr 1.2fr auto;
+      gap: 0.6rem;
+      align-items: end;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    label { display: block; font-size: 0.8rem; color: #525866; margin-bottom: 0.2rem; }
+    input, select, button {
+      font: inherit;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #cfd5df;
+      border-radius: 6px;
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .filters input, .filters select, .filters button, .filters a {
+      width: auto;
+    }
+    button {
+      background: #1f6feb;
+      color: #fff;
+      border-color: #1f6feb;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button.danger {
+      background: #fff;
+      color: #c62828;
+      border-color: #ef9a9a;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.85rem;
+    }
+    .flash {
+      padding: 0.6rem 0.9rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .flash.ok { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+    .flash.error { background: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid #edf0f4; }
+    th.num, td.num { text-align: right; white-space: nowrap; }
+    .badge {
+      display: inline-block;
+      background: #eef2f7;
+      color: #344054;
+      border-radius: 999px;
+      padding: 0.1rem 0.55rem;
+      font-size: 0.8rem;
+    }
+    .total { font-size: 1.35rem; font-weight: 700; }
+    .summary-list { list-style: none; padding: 0; margin: 0; }
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid #edf0f4;
+    }
+    .clear-link { font-size: 0.9rem; color: #525866; text-decoration: none; }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in messages %}
+      <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="card">
+    <h2>Add Expense</h2>
+    <form method="post" action="{{ url_for('add') }}" class="grid">
+      <div>
+        <label for="title">Expense</label>
+        <input id="title" name="title" placeholder="Lunch" required>
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <input id="category" name="category" placeholder="general">
+      </div>
+      <div>
+        <label for="price">Price (INR)</label>
+        <input id="price" name="price" type="number" step="0.01" min="0" placeholder="250" required>
+      </div>
+      <div>
+        <label for="date">Date</label>
+        <input id="date" name="date" placeholder="{{ today }}" value="{{ today }}">
+      </div>
+      <button type="submit">Add</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <form method="get" action="{{ url_for('index') }}" class="filters">
+      <select name="month" aria-label="Filter by month">
+        <option value="">All months</option>
+        {% for m in months %}
+          <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+      <input name="q" value="{{ search_query }}" placeholder="Search title or category prefix">
+      <button type="submit">Filter</button>
+      {% if selected_month or search_query %}
+        <a class="clear-link" href="{{ url_for('index') }}">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>
+      {% if selected_month %}Total for {{ selected_month }}{% else %}Total{% endif %}:
+      <span class="total">₹{{ "%.2f"|format(total) }}</span>
+    </h2>
+    {% if summary %}
+      <ul class="summary-list">
+        {% for cat, amount in summary %}
+          <li><span>{{ cat }}</span><strong>₹{{ "%.2f"|format(amount) }}</strong></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No expenses to summarize.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Expenses ({{ rows|length }})</h2>
+    {% if rows %}
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th class="num">Price</th>
+            <th class="num">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>{{ r.date }}</td>
+              <td>{{ r.title }}</td>
+              <td><span class="badge">{{ r.category }}</span></td>
+              <td class="num">₹{{ "%.2f"|format(r.price) }}</td>
+              <td class="num">
+                <form method="post" action="{{ url_for('delete', idx=r.index) }}">
+                  <input type="hidden" name="month" value="{{ selected_month }}">
+                  <input type="hidden" name="q" value="{{ search_query }}">
+                  <button type="submit" class="danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No matching expenses found.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
