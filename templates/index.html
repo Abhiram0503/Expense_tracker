@@ -1,207 +1,559 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Expense Tracker</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
-    }
-    body {
-      max-width: 920px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-      background: #f6f7f9;
-      color: #1c1f24;
-    }
-    h1 { margin-bottom: 1rem; font-size: 1.6rem; }
-    h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
-    .card {
-      background: #fff;
-      border: 1px solid #e2e6ec;
-      border-radius: 10px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 1rem;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 2fr 1.2fr 1fr 1.2fr auto;
-      gap: 0.6rem;
-      align-items: end;
-    }
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
-    }
-    label { display: block; font-size: 0.8rem; color: #525866; margin-bottom: 0.2rem; }
-    input, select, button {
-      font: inherit;
-      padding: 0.45rem 0.65rem;
-      border: 1px solid #cfd5df;
-      border-radius: 6px;
-      box-sizing: border-box;
-      width: 100%;
-    }
-    .filters input, .filters select, .filters button, .filters a {
-      width: auto;
-    }
-    button {
-      background: #1f6feb;
-      color: #fff;
-      border-color: #1f6feb;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    button.danger {
-      background: #fff;
-      color: #c62828;
-      border-color: #ef9a9a;
-      padding: 0.25rem 0.55rem;
-      font-size: 0.85rem;
-    }
-    .flash {
-      padding: 0.6rem 0.9rem;
-      border-radius: 6px;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
-    }
-    .flash.ok { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
-    .flash.error { background: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-    th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid #edf0f4; }
-    th.num, td.num { text-align: right; white-space: nowrap; }
-    .badge {
-      display: inline-block;
-      background: #eef2f7;
-      color: #344054;
-      border-radius: 999px;
-      padding: 0.1rem 0.55rem;
-      font-size: 0.8rem;
-    }
-    .total { font-size: 1.35rem; font-weight: 700; }
-    .summary-list { list-style: none; padding: 0; margin: 0; }
-    .summary-list li {
-      display: flex;
-      justify-content: space-between;
-      padding: 0.35rem 0;
-      border-bottom: 1px solid #edf0f4;
-    }
-    .clear-link { font-size: 0.9rem; color: #525866; text-decoration: none; }
-    @media (max-width: 720px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+            margin: 0;
+            padding: 30px 16px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #1f2937;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .add-button {
+            margin-top: 18px;
+        }
+
+        .logout-button {
+            background: #dc2626;
+        }
+
+        .edit-button {
+            background: white;
+            color: #2563eb;
+            border: 1px solid #2563eb;
+        }
+
+        .delete-button {
+            background: #dc2626;
+        }
+
+        .cancel-button {
+            background: #6b7280;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-item {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .summary-item strong {
+            display: block;
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+
+        .total {
+            font-size: 25px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .edit-row {
+            display: none;
+            background: #f8fafc;
+        }
+
+        .edit-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 15px 0;
+        }
+
+        .edit-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+        }
+
+        .flash {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+        }
+
+        .flash.ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .flash.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid,
+            .filter-grid,
+            .edit-form {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; gap:0.75rem;">
-    <h1 style="margin:0;">Expense Tracker</h1>
-    <form method="post" action="{{ url_for('logout') }}" style="display:flex; align-items:center; gap:0.6rem; margin:0;">
-      <span style="font-size:0.9rem; color:#525866;">{{ username }}</span>
-      <button type="submit" style="width:auto; background:#fff; color:#344054; border-color:#cfd5df;">Sign out</button>
-    </form>
-  </div>
 
+<div class="container">
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, msg in messages %}
-      <div class="flash {{ category }}">{{ msg }}</div>
-    {% endfor %}
-  {% endwith %}
+    <!-- Header -->
+    <div class="topbar">
+        <div>
+            <h1>Expense Tracker</h1>
+            <p>Welcome, <strong>{{ username }}</strong></p>
+        </div>
 
-  <div class="card">
-    <h2>Add Expense</h2>
-    <form method="post" action="{{ url_for('add') }}" class="grid">
-      <div>
-        <label for="title">Expense</label>
-        <input id="title" name="title" placeholder="Lunch" required>
-      </div>
-      <div>
-        <label for="category">Category</label>
-        <input id="category" name="category" placeholder="general">
-      </div>
-      <div>
-        <label for="price">Price (INR)</label>
-        <input id="price" name="price" type="number" step="0.01" min="0" placeholder="250" required>
-      </div>
-      <div>
-        <label for="date">Date</label>
-        <input id="date" name="date" placeholder="{{ today }}" value="{{ today }}">
-      </div>
-      <button type="submit">Add</button>
-    </form>
-  </div>
+        <form method="POST" action="{{ url_for('logout') }}">
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    </div>
 
-  <div class="card">
-    <form method="get" action="{{ url_for('index') }}" class="filters">
-      <select name="month" aria-label="Filter by month">
-        <option value="">All months</option>
-        {% for m in months %}
-          <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>{{ m }}</option>
-        {% endfor %}
-      </select>
-      <input name="q" value="{{ search_query }}" placeholder="Search title or category prefix">
-      <button type="submit">Filter</button>
-      {% if selected_month or search_query %}
-        <a class="clear-link" href="{{ url_for('index') }}">Reset</a>
-      {% endif %}
-    </form>
-  </div>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 
-  <div class="card">
-    <h2>
-      {% if selected_month %}Total for {{ selected_month }}{% else %}Total{% endif %}:
-      <span class="total">₹{{ "%.2f"|format(total) }}</span>
-    </h2>
-    {% if summary %}
-      <ul class="summary-list">
-        {% for cat, amount in summary %}
-          <li><span>{{ cat }}</span><strong>₹{{ "%.2f"|format(amount) }}</strong></li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>No expenses to summarize.</p>
-    {% endif %}
-  </div>
+    <!-- Add Expense -->
+    <div class="card">
+        <h2>Add Expense</h2>
 
-  <div class="card">
-    <h2>Expenses ({{ rows|length }})</h2>
-    {% if rows %}
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Title</th>
-            <th>Category</th>
-            <th class="num">Price</th>
-            <th class="num">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for r in rows %}
-            <tr>
-              <td>{{ r.date }}</td>
-              <td>{{ r.title }}</td>
-              <td><span class="badge">{{ r.category }}</span></td>
-              <td class="num">₹{{ "%.2f"|format(r.price) }}</td>
-              <td class="num">
-                <form method="post" action="{{ url_for('delete', idx=r.index) }}">
-                  <input type="hidden" name="month" value="{{ selected_month }}">
-                  <input type="hidden" name="q" value="{{ search_query }}">
-                  <button type="submit" class="danger">Delete</button>
-                </form>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <p>No matching expenses found.</p>
-    {% endif %}
-  </div>
+        <form method="POST" action="{{ url_for('add') }}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="title">Expense Title</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="e.g. Groceries"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="category">Category</label>
+                    <input
+                        type="text"
+                        id="category"
+                        name="category"
+                        placeholder="e.g. Food"
+                    >
+                </div>
+
+                <div>
+                    <label for="price">Amount (₹)</label>
+                    <input
+                        type="number"
+                        id="price"
+                        name="price"
+                        min="0"
+                        step="0.01"
+                        placeholder="250.00"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="date">Date</label>
+                    <input
+                        type="date"
+                        id="date"
+                        name="date"
+                        value="{{ today }}"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-button">
+                Add Expense
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Filters -->
+    <div class="card">
+        <h2>Filter Expenses</h2>
+
+        <form method="GET" action="{{ url_for('index') }}">
+
+            <div class="filter-grid">
+
+                <div>
+                    <label for="month">Filter by Month</label>
+                    <select name="month" id="month">
+                        <option value="">All Months</option>
+
+                        {% for m in months %}
+                            <option
+                                value="{{ m }}"
+                                {% if selected_month == m %}selected{% endif %}
+                            >
+                                {{ m }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="q">Search Title or Category</label>
+                    <input
+                        type="text"
+                        id="q"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Search..."
+                    >
+                </div>
+
+                <button type="submit">Apply Filters</button>
+
+                <a href="{{ url_for('index') }}">
+                    <button type="button" class="cancel-button">
+                        Clear
+                    </button>
+                </a>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Total -->
+    <div class="card">
+        <h2>Total Expenses</h2>
+        <div class="total">₹{{ "%.2f"|format(total) }}</div>
+    </div>
+
+    <!-- Category Summary -->
+    <div class="card">
+        <h2>Category Summary</h2>
+
+        {% if summary %}
+            <div class="summary-grid">
+
+                {% for category, amount in summary %}
+                    <div class="summary-item">
+                        <strong>{{ category }}</strong>
+                        ₹{{ "%.2f"|format(amount) }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <p class="empty">No expense summary available.</p>
+        {% endif %}
+    </div>
+
+    <!-- Expenses Table -->
+    <div class="card">
+        <h2>Your Expenses</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for r in rows %}
+
+                        <!-- Normal Expense Row -->
+                        <tr>
+                            <td>{{ r.date }}</td>
+                            <td>{{ r.title }}</td>
+                            <td>{{ r.category }}</td>
+                            <td>₹{{ "%.2f"|format(r.price) }}</td>
+
+                            <td>
+                                <div class="actions">
+
+                                    <button
+                                        type="button"
+                                        class="edit-button"
+                                        onclick="toggleEdit('{{ r.index }}', true)"
+                                    >
+                                        Edit
+                                    </button>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('delete', idx=r.index) }}"
+                                        onsubmit="return confirm('Are you sure you want to delete this expense?');"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="month"
+                                            value="{{ selected_month }}"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="q"
+                                            value="{{ search_query }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="delete-button"
+                                        >
+                                            Delete
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Inline Edit Row -->
+                        <tr
+                            id="edit-{{ r.index }}"
+                            class="edit-row"
+                        >
+                            <td colspan="5">
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('edit', idx=r.index) }}"
+                                    class="edit-form"
+                                >
+
+                                    <div>
+                                        <label>Expense Title</label>
+                                        <input
+                                            type="text"
+                                            name="title"
+                                            value="{{ r.title }}"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label>Category</label>
+                                        <input
+                                            type="text"
+                                            name="category"
+                                            value="{{ r.category }}"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label>Amount (₹)</label>
+                                        <input
+                                            type="number"
+                                            name="price"
+                                            value="{{ r.price }}"
+                                            min="0"
+                                            step="0.01"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label>Date</label>
+                                        <input
+                                            type="date"
+                                            name="date"
+                                            value="{{ r.date }}"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div class="edit-actions">
+
+                                        <button type="submit">
+                                            Save Changes
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="cancel-button"
+                                            onclick="toggleEdit('{{ r.index }}', false)"
+                                        >
+                                            Cancel
+                                        </button>
+
+                                    </div>
+
+                                </form>
+
+                            </td>
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No expenses found. Add your first expense!
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleEdit(id, show) {
+        const row = document.getElementById("edit-" + id);
+
+        if (!row) {
+            console.error("Could not find edit row:", id);
+            return;
+        }
+
+        row.style.display = show ? "table-row" : "none";
+    }
+</script>
+
 </body>
 </html>
