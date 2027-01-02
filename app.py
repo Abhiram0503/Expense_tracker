@@ -288,3 +288,63 @@ def delete(idx):
     if params:
         target = f"{target}?{urlencode(params)}"
     return redirect(target)
+
+
+
+@app.route("/edit/<int:idx>", methods=["POST"])
+@login_required
+def edit(idx):
+
+    title = request.form.get("title", "").strip()
+    category = request.form.get("category", "").strip().lower() or "general"
+    raw_price = request.form.get("price", "").strip()
+    raw_date = request.form.get("date", "")
+
+    # Validate title
+    if not title:
+        flash("Expense title cannot be empty.", "error")
+        return redirect(url_for("index"))
+
+    # Validate price
+    try:
+        price = float(raw_price)
+        if price < 0:
+            raise ValueError
+    except ValueError:
+        flash("Enter a valid non-negative price.", "error")
+        return redirect(url_for("index"))
+
+    # Validate date
+    normalized_date = normalize_date(raw_date)
+
+    if normalized_date is None:
+        flash("Invalid date.", "error")
+        return redirect(url_for("index"))
+
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            UPDATE expenses
+            SET title = %s,
+                category = %s,
+                price = %s,
+                date = %s
+            WHERE id = %s AND user_id = %s
+            RETURNING id
+            """,
+            (
+                title,
+                category,
+                price,
+                normalized_date,
+                idx,
+                session["user_id"],
+            ),
+        ).fetchone()
+
+    if row:
+        flash("Expense updated successfully.", "ok")
+    else:
+        flash("Expense not found.", "error")
+
+    return redirect(url_for("index"))
